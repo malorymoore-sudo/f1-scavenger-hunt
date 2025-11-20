@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>F1 Vegas Scavenger Hunt</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --red: #e10600;
+      --black: #111111;
+      --white: #ffffff;
+      --grey: #f4f4f4;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: var(--black);
+      color: var(--white);
+    }
+
+    .app {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1rem 1rem 2rem;
+    }
+
+    header {
+      text-align: center;
+      padding: 1rem 0 0.5rem;
+    }
+
+    .title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin-top: 0.25rem;
+    }
+
+    .checkered-bar {
+      margin: 1rem auto;
+      height: 16px;
+      width: 160px;
+      background-image: repeating-linear-gradient(
+        90deg,
+        #ffffff 0,
+        #ffffff 10px,
+        #000000 10px,
+        #000000 20px
+      );
+      border-radius: 999px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .btn-reset {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: var(--white);
+    }
+
+    .btn-reset:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .progress-pill {
+      background: var(--red);
+      color: var(--white);
+    }
+
+    .sections {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .section {
+      background: #1b1b1b;
+      border-radius: 12px;
+      padding: 0.8rem 0.9rem 0.9rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.5rem;
+      gap: 0.5rem;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .section-title span.emoji {
+      font-size: 1.1rem;
+    }
+
+    .section-meta {
+      font-size: 0.75rem;
+      opacity: 0.7;
+      text-align: right;
+    }
+
+    .tasks {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .task {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 8px;
+      padding: 0.35rem 0.5rem;
+    }
+
+    .task input[type="checkbox"] {
+      margin-top: 0.2rem;
+      transform: scale(1.1);
+      accent-color: var(--red);
+      cursor: pointer;
+    }
+
+    .task-main {
+      flex: 1;
+    }
+
+    .task-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .task-desc {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      margin-top: 0.1rem;
+    }
+
+    .note-label {
+      font-size: 0.7rem;
+      opacity: 0.7;
+      margin-top: 0.15rem;
+    }
+
+    .task-note {
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(0, 0, 0, 0.4);
+      color: var(--white);
+      font-size: 0.75rem;
+      padding: 0.25rem 0.35rem;
+      margin-top: 0.1rem;
+      resize: vertical;
+      min-height: 32px;
+    }
+
+    .task.completed {
+      background: rgba(225, 6, 0, 0.18);
+    }
+
+    .task.completed .task-title {
+      text-decoration: line-through;
+      opacity: 0.7;
+    }
+
+    footer {
+      margin-top: 1.5rem;
+      font-size: 0.7rem;
+      text-align: center;
+      opacity: 0.7;
+    }
+
+    @media (min-width: 700px) {
+      .sections {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title">F1 Vegas Scavenger Hunt</div>
+      <div class="subtitle">Lennon &amp; James · Check off each challenge as you nail it</div>
+      <div class="checkered-bar"></div>
+    </header>
+
+    <div class="controls">
+      <button class="progress-pill" id="progress-pill">
+        0 / 0 Complete
+      </button>
+      <button class="btn-reset" id="reset-btn" type="button">
+        Reset Progress
+      </button>
+    </div>
+
+    <div id="sections" class="sections"></div>
+
+    <footer>
+      Progress is saved on this device only. Clearing browser data or using a different
+      phone will reset it.
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "f1_vegas_scavenger_progress_v1";
+
+    const DATA = [
+      {
+        id: "travel",
+        title: "Travel Day",
+        emoji: "✈️",
+        tasks: [
+          {
+            id: "travel-selfie-1",
+            title: "Father–Daughter Airport Selfie #1",
+            desc: "Happy, hopeful, pretending this won’t be exhausting."
+          },
+          {
+            id: "travel-selfie-2",
+            title: "Father–Daughter Airport Selfie #2",
+            desc: "Same pose, but now you both look mildly over it."
+          },
+          {
+            id: "travel-tsa",
+            title: "TSA Line of Doom",
+            desc: "Capture the line that makes you question your life choices."
+          },
+          {
+            id: "travel-people-watch",
+            title: "Gate People-Watching Goldmine",
+            desc: "Photo of the most chaotic outfit or accessory combo."
+          },
+          {
+            id: "travel-food-price",
+            title: "Airport Snack Sticker Shock",
+            desc: "Snap the most offensively overpriced snack or drink."
+          },
+          {
+            id: "travel-sky-view",
+            title: "Sky View Drama",
+            desc: "Clouds or city lights from the plane window."
+          }
+        ]
+      },
+      {
+        id: "harrahs",
+        title: "Harrah’s",
+        emoji: "🏨",
+        tasks: [
+          {
+            id: "harrahs-arrival-selfie",
+            title: "Vegas Arrival Selfie",
+            desc: "Father–daughter selfie in the hotel, pretending you’re ready for everything."
+          },
+          {
+            id: "harrahs-bed-test",
+            title: "Bed Test",
+            desc: "One of you dramatically flopping on the bed."
+          },
+          {
+            id: "harrahs-bathroom-glam",
+            title: "Bathroom Lighting Influencer Moment",
+            desc: "Test the mirror and lighting like it’s a photo shoot."
+          },
+          {
+            id: "harrahs-gift-shop",
+            title: "Gift Shop Nonsense",
+            desc: "Find the silliest thing in the shop that no one needs."
+          },
+          {
+            id: "harrahs-lobby-people-watch",
+            title: "Lobby People-Watching",
+            desc: "Someone who looks absolutely emotionally done."
+          },
+          {
+            id: "harrahs-carpet",
+            title: "Angry Carpet",
+            desc: "Photo of the loudest, most chaotic carpet pattern."
+          }
+        ]
+      },
+      {
+        id: "f1",
+        title: "Formula 1",
+        emoji: "🏎️",
+        tasks: [
+          {
+            id: "f1-selfie",
+            title: "F1 Father–Daughter Selfie",
+            desc: "You two in front of the track, pretending you know all the drivers’ names."
+          },
+          {
+            id: "f1-speed-blur",
+            title: "Speed Blur Fail",
+            desc: "Try to photograph a car at full speed. Art, not accuracy."
+          },
+          {
+            id: "f1-merch",
+            title: "Merch Price Meltdown",
+            desc: "Photo of F1 merch that costs more than it should."
+          },
+          {
+            id: "f1-fashion",
+            title: "Crowd Fashion Offender",
+            desc: "An outfit in the stands that belongs in time-out."
+          },
+          {
+            id: "f1-dad-pose",
+            title: "James’ F1 Dad Pose",
+            desc: "Hands on hips, surveying the track like he owns the team."
+          },
+          {
+            id: "f1-ear-protection",
+            title: "Ear Protection but Make It Fashion",
+            desc: "Picture of your earplugs or headphones like they’re a style choice."
+          }
+        ]
+      },
+      {
+        id: "fremont",
+        title: "Fremont Street",
+        emoji: "🌆",
+        tasks: [
+          {
+            id: "fremont-selfie",
+            title: "Fremont Selfie: Mild Regret",
+            desc: "Father–daughter selfie under the lights with slightly chaotic energy."
+          },
+          {
+            id: "fremont-street-performer",
+            title: "Street Performer You’re Afraid Will See You",
+            desc: "Photo from a safe, non-awkward distance."
+          },
+          {
+            id: "fremont-neon",
+            title: "Retina Attack Neon",
+            desc: "Brightest, loudest sign you can find."
+          },
+          {
+            id: "fremont-costume",
+            title: "Costume or Lifestyle?",
+            desc: "Someone whose outfit makes you ask serious questions."
+          },
+          {
+            id: "fremont-slotzilla",
+            title: "SlotZilla No-Thanks",
+            desc: "Photo of someone ziplining overhead. Caption later: “Absolutely not.”"
+          },
+          {
+            id: "fremont-couple",
+            title: "Couple Who Needs Water & Bedtime",
+            desc: "A pair who looks like they’re one step from collapse."
+          }
+        ]
+      },
+      {
+        id: "buffets",
+        title: "Buffets & Desserts",
+        emoji: "🍰",
+        tasks: [
+          {
+            id: "buffet-first-plate",
+            title: "Totally ‘Just One Plate’",
+            desc: "Photo of a plate that is clearly not the only round."
+          },
+          {
+            id: "buffet-dessert-plate",
+            title: "Dessert Plate That Starts a Fight",
+            desc: "Over-the-top dessert plate built for drama."
+          },
+          {
+            id: "buffet-dessert-selfie",
+            title: "Sugar High Selfie",
+            desc: "Father–daughter selfie with desserts in the frame."
+          },
+          {
+            id: "buffet-overachiever",
+            title: "Buffet Overachiever",
+            desc: "Plate stacked like a structural engineering challenge."
+          },
+          {
+            id: "buffet-regret",
+            title: "We Ate Too Much",
+            desc: "Post-buffet slump photo. No acting needed."
+          },
+          {
+            id: "buffet-pretty-food",
+            title: "Pretty but Questionable Food",
+            desc: "Food that looks great, tastes… debatable."
+          }
+        ]
+      },
+      {
+        id: "bonus",
+        title: "Bonus Round",
+        emoji: "⭐",
+        tasks: [
+          {
+            id: "bonus-mirror",
+            title: "Random Mirror Check",
+            desc: "Any reflective surface: elevator, window, spoon. Mini photo shoot."
+          },
+          {
+            id: "bonus-celeb-lookalike",
+            title: "Celebrity Doppelgänger",
+            desc: "Someone who almost looks famous if you squint."
+          },
+          {
+            id: "bonus-dad-pose",
+            title: "Dad Pose: Vegas Expansion Pack",
+            desc: "Another classic James stance in a new location."
+          },
+          {
+            id: "bonus-teen-face",
+            title: "Lennon’s ‘I’m So Over This’ Face",
+            desc: "Selfie capturing peak teen judgment."
+          },
+          {
+            id: "bonus-room-before-after",
+            title: "Room Before & After",
+            desc: "One tidy room shot, one ‘lived-in disaster’ version."
+          },
+          {
+            id: "bonus-cute-moment",
+            title: "Unexpected Sweet Moment",
+            desc: "Anything that somehow feels calm or genuinely cute."
+          }
+        ]
+      }
+    ];
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return {};
+        return JSON.parse(raw) || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveProgress(progress) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    }
+
+    function buildTaskId(sectionId, taskId) {
+      return `${sectionId}__${taskId}`;
+    }
+
+    function render() {
+      const container = document.getElementById("sections");
+      container.innerHTML = "";
+      const progress = loadProgress();
+
+      let total = 0;
+      let done = 0;
+
+      DATA.forEach((section) => {
+        const sectionEl = document.createElement("section");
+        sectionEl.className = "section";
+
+        const headerEl = document.createElement("div");
+        headerEl.className = "section-header";
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "section-title";
+        const emojiSpan = document.createElement("span");
+        emojiSpan.className = "emoji";
+        emojiSpan.textContent = section.emoji;
+        const textSpan = document.createElement("span");
+        textSpan.textContent = section.title;
+        titleEl.appendChild(emojiSpan);
+        titleEl.appendChild(textSpan);
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "section-meta";
+
+        headerEl.appendChild(titleEl);
+        headerEl.appendChild(metaEl);
+
+        const tasksEl = document.createElement("div");
+        tasksEl.className = "tasks";
+
+        section.tasks.forEach((task) => {
+          total++;
+          const fullId = buildTaskId(section.id, task.id);
+          const state = progress[fullId] || { done: false, note: "" };
+          if (state.done) done++;
+
+          const taskEl = document.createElement("div");
+          taskEl.className = "task";
+          if (state.done) taskEl.classList.add("completed");
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = !!state.done;
+          checkbox.dataset.taskId = fullId;
+
+          const mainEl = document.createElement("div");
+          mainEl.className = "task-main";
+
+          const title = document.createElement("div");
+          title.className = "task-title";
+          title.textContent = task.title;
+
+          const desc = document.createElement("div");
+          desc.className = "task-desc";
+          desc.textContent = task.desc;
+
+          const noteLabel = document.createElement("div");
+          noteLabel.className = "note-label";
+          noteLabel.textContent = "Note / caption (optional):";
+
+          const note = document.createElement("textarea");
+          note.className = "task-note";
+          note.value = state.note || "";
+          note.dataset.taskId = fullId;
+          note.placeholder = "Add where, who, or any funny details...";
+
+          mainEl.appendChild(title);
+          mainEl.appendChild(desc);
+          mainEl.appendChild(noteLabel);
+          mainEl.appendChild(note);
+
+          taskEl.appendChild(checkbox);
+          taskEl.appendChild(mainEl);
+          tasksEl.appendChild(taskEl);
+
+          checkbox.addEventListener("change", () => {
+            const p = loadProgress();
+            const current = p[fullId] || { done: false, note: "" };
+            current.done = checkbox.checked;
+            p[fullId] = current;
+            saveProgress(p);
+            taskEl.classList.toggle("completed", checkbox.checked);
+            updateProgressDisplay();
+          });
+
+          note.addEventListener("blur", () => {
+            const p = loadProgress();
+            const current = p[fullId] || { done: false, note: "" };
+            current.note = note.value;
+            p[fullId] = current;
+            saveProgress(p);
+          });
+        });
+
+        metaEl.textContent = `${section.tasks.length} challenges`;
+
+        sectionEl.appendChild(headerEl);
+        sectionEl.appendChild(tasksEl);
+        container.appendChild(sectionEl);
+      });
+
+      updateProgressDisplay();
+    }
+
+    function updateProgressDisplay() {
+      const progress = loadProgress();
+      let total = 0;
+      let done = 0;
+
+      DATA.forEach((section) => {
+        section.tasks.forEach((task) => {
+          const fullId = buildTaskId(section.id, task.id);
+          total++;
+          if (progress[fullId]?.done) done++;
+        });
+      });
+
+      const pill = document.getElementById("progress-pill");
+      pill.textContent = `${done} / ${total} Complete`;
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset all progress for this scavenger hunt?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      render();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("reset-btn").addEventListener("click", resetProgress);
+      render();
+    });
+  </script>
+</body>
+</html>
